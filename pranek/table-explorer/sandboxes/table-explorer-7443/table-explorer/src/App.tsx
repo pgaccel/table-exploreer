@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { datasets } from "./datasets";
 import { useQueryState } from "./hooks/useQueryState";
 import { useDatasetView } from "./hooks/useDatasetView";
@@ -9,6 +9,10 @@ import { Pagination } from "./components/Pagination";
 import { RowDrawer } from "./components/RowDrawer";
 import { SchemaPanel } from "./components/SchemaPanel";
 import { ExportButtons } from "./components/ExportButtons";
+import { GroupControls } from "./components/GroupControls";
+import { GroupedView } from "./components/GroupedView";
+import { buildGroups, groupsToCsv, groupsToJson } from "./lib/group";
+import { download } from "./lib/export";
 import type { SortSpec } from "./types";
 
 export function App() {
@@ -44,6 +48,15 @@ export function App() {
   const dirty = q.q !== "" || activeFilters > 0 || q.sort.length > 0;
   const exportRows = selected.size ? filtered.filter((r) => selected.has(r.__i)) : filtered;
 
+  const grouped = q.group.length > 0;
+  const groupNodes = useMemo(() => (grouped ? buildGroups(filtered, ds.columns, q.group) : []), [grouped, filtered, ds, q.group]);
+  const exportGrouped = (kind: "csv" | "json") => {
+    const stamp = new Date().toISOString().slice(0, 10);
+    const name = `${ds.id}-grouped-${stamp}`;
+    if (kind === "csv") download(`${name}.csv`, groupsToCsv(groupNodes, ds.columns, q.group, q.aggs), "text/csv;charset=utf-8");
+    else download(`${name}.json`, groupsToJson(groupNodes, ds.columns, q.group, q.aggs), "application/json");
+  };
+
   return (
     <div className="h-full flex flex-col">
       <Header />
@@ -67,7 +80,14 @@ export function App() {
             <button role="tab" aria-selected={tab === "data"} className={`btn ${tab === "data" ? "active" : ""}`} onClick={() => setTab("data")}>Data</button>
             <button role="tab" aria-selected={tab === "schema"} className={`btn ${tab === "schema" ? "active" : ""}`} onClick={() => setTab("schema")}>Schema &amp; stats</button>
           </div>
-          <ExportButtons ds={ds} rows={exportRows} />
+          {grouped && tab === "data" ? (
+            <div className="flex gap-2">
+              <button className="btn" onClick={() => exportGrouped("csv")} title="Download grouped view as CSV">Export CSV</button>
+              <button className="btn" onClick={() => exportGrouped("json")} title="Download grouped view as JSON">Export JSON</button>
+            </div>
+          ) : (
+            <ExportButtons ds={ds} rows={exportRows} />
+          )}
         </div>
         <div className="text-[13px] text-[var(--ink-muted)]" aria-live="polite">
           {pending ? "Updating…" : `${filtered.length.toLocaleString()} of ${all.length.toLocaleString()} rows`}
@@ -77,8 +97,11 @@ export function App() {
           )}
           {q.sort.length > 1 && " · multi-column sort"}
         </div>
+        <GroupControls ds={ds} group={q.group} aggs={q.aggs} onGroup={(g) => update({ group: g })} onAggs={(a) => update({ aggs: a })} />
         {showFilters && <FilterBar columns={ds.columns} rows={all} filters={q.filters} onChange={setFilter} />}
-        {tab === "data" ? (
+        {tab === "data" && grouped ? (
+          <GroupedView ds={ds} rows={filtered} group={q.group} aggs={q.aggs} onOpen={(i) => update({ row: i })} />
+        ) : tab === "data" ? (
           <>
             <DataTable ds={ds} rows={pageRows} sort={q.sort} onSort={onSort} selected={selected} onToggle={toggle} onToggleAll={toggleAll} activeRow={q.row} onOpen={(i) => update({ row: i })} />
             <Pagination page={page} pageCount={pageCount} size={q.size} total={filtered.length} onPage={(p) => update({ page: p })} onSize={(s) => update({ size: s })} />

@@ -44,7 +44,13 @@ export interface QueryState {
   /** 0 means "all rows" (virtualized scrolling) */
   size: number;
   row: number | null;
+  /** column keys to group by, in order */
+  group: string[];
+  /** aggregate functions shown per group */
+  aggs: AggFn[];
 }
+
+export type AggFn = "count" | "sum" | "avg" | "min" | "max";
 
 export interface ColumnStats {
   key: string;

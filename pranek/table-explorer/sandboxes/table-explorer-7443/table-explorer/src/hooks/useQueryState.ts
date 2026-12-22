@@ -21,7 +21,7 @@ export function useQueryState() {
   const update = useCallback((patch: Partial<QueryState>) => {
     setState((s) => {
       if (patch.ds && patch.ds !== s.ds) return { ...parseQuery(""), ds: patch.ds, size: s.size };
-      const resets = "q" in patch || "sort" in patch || "filters" in patch || "size" in patch;
+      const resets = "q" in patch || "sort" in patch || "filters" in patch || "group" in patch || "size" in patch;
       return { ...s, ...(resets && !("page" in patch) ? { page: 1 } : {}), ...patch };
     });
   }, []);
