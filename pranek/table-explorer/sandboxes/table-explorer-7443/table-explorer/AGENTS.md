@@ -15,6 +15,7 @@ A lightweight web app for browsing, searching, filtering, sorting, inspecting an
 4. Schema and metadata preview
 5. Export filtered view
 6. Dataset registry
+7. Group and aggregate
 
 ## How to run / check
 
