@@ -1,0 +1,1 @@
+{"name":"table-explorer","type":"app","start_command":["sh","-c","node scripts/server.mjs"],"auto_restart":true,"env":{"PORT":"3000"}}

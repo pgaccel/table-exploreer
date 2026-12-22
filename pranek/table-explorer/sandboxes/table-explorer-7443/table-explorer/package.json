@@ -1,0 +1,30 @@
+{
+  "name": "table-explorer",
+  "private": true,
+  "version": "1.1.0",
+  "type": "module",
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "gen": "tsx data/seed.ts",
+    "build": "tsc --noEmit && node scripts/build.mjs",
+    "start": "node scripts/server.mjs"
+  },
+  "dependencies": {
+    "@tanstack/react-table": "^8.20.0",
+    "@tanstack/react-virtual": "^3.10.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "tailwindcss": "^4.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0",
+    "esbuild": "^0.25.0",
+    "@tailwindcss/cli": "^4.0.0"
+  }
+}
