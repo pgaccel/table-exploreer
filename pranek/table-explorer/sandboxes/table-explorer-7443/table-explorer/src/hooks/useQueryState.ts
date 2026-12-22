@@ -26,5 +26,8 @@ export function useQueryState() {
     });
   }, []);
 
-  return [state, update] as const;
+  /** Replace the whole state (used when applying a saved view). */
+  const replace = useCallback((next: QueryState) => setState(next), []);
+
+  return [state, update, replace] as const;
 }

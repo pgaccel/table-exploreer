@@ -13,10 +13,11 @@ import { GroupControls } from "./components/GroupControls";
 import { GroupedView } from "./components/GroupedView";
 import { buildGroups, groupsToCsv, groupsToJson } from "./lib/group";
 import { download } from "./lib/export";
+import { SavedViews } from "./components/SavedViews";
 import type { SortSpec } from "./types";
 
 export function App() {
-  const [q, update] = useQueryState();
+  const [q, update, replace] = useQueryState();
   const { ds, all, filtered, pageRows, pageCount, page, stats, pending } = useDatasetView(q);
   const [tab, setTab] = useState<"data" | "schema">("data");
   const [selected, setSelected] = useState<Set<number>>(new Set());
@@ -76,6 +77,7 @@ export function App() {
           {dirty && (
             <button className="btn" onClick={() => update({ q: "", filters: {}, sort: [] })}>Reset</button>
           )}
+          <SavedViews q={q} onApply={replace} />
           <div className="flex gap-1 ml-auto" role="tablist" aria-label="View">
             <button role="tab" aria-selected={tab === "data"} className={`btn ${tab === "data" ? "active" : ""}`} onClick={() => setTab("data")}>Data</button>
             <button role="tab" aria-selected={tab === "schema"} className={`btn ${tab === "schema" ? "active" : ""}`} onClick={() => setTab("schema")}>Schema &amp; stats</button>

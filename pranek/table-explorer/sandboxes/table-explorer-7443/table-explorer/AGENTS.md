@@ -16,6 +16,7 @@ A lightweight web app for browsing, searching, filtering, sorting, inspecting an
 5. Export filtered view
 6. Dataset registry
 7. Group and aggregate
+8. Saved views
 
 ## How to run / check
 
