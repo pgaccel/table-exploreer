@@ -1,7 +1,8 @@
 import { useMemo, useState } from "react";
 import type { AggFn, DatasetConfig, Row } from "../types";
 import { aggHeaders, aggregate, buildGroups, fmtAgg, type GroupNode } from "../lib/group";
-import { formatCell } from "../lib/format";
+import { CellValue } from "./CellValue";
+import { Badge } from "./Badge";
 
 const ROW_CAP = 100;
 
@@ -27,7 +28,7 @@ export function GroupedView({ ds, rows, group, aggs, onOpen }: Props) {
         <div className="flex items-center gap-4 border-b border-[var(--border)] px-3 py-2 text-[13px] hover:bg-[var(--surface-2,transparent)]" style={{ paddingLeft: 12 + n.level * 20 }}>
           <button className="flex items-center gap-2 font-medium min-w-[220px] text-left" aria-expanded={isOpen} onClick={() => toggle(n.id)}>
             <span aria-hidden>{isOpen ? "▾" : "▸"}</span>
-            <span>{ds.columns.find((c) => c.key === n.key)?.label}: {n.label}</span>
+            <span>{ds.columns.find((c) => c.key === n.key)?.label}: {ds.columns.find((c) => c.key === n.key)?.type === "enum" && n.label && n.label !== "null" && n.label !== "empty" ? <Badge value={n.label} /> : n.label}</span>
             <span className="text-[var(--ink-muted)] font-normal">({n.rows.length})</span>
           </button>
           {heads.map((h) => (
@@ -44,7 +45,7 @@ export function GroupedView({ ds, rows, group, aggs, onOpen }: Props) {
               <tbody>
                 {n.rows.slice(0, ROW_CAP).map((r) => (
                   <tr key={r.__i} className="cursor-pointer hover:underline" onClick={() => onOpen(r.__i)}>
-                    {visible.map((c) => <td key={c.key} className="px-2 py-1 whitespace-nowrap">{formatCell(r, c)}</td>)}
+                    {visible.map((c) => <td key={c.key} className="px-2 py-1 whitespace-nowrap"><CellValue row={r} col={c} /></td>)}
                   </tr>
                 ))}
               </tbody>
